@@ -11,7 +11,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(
+            \App\Services\Expense\ExpenseServiceInterface::class,
+            \App\Services\Expense\ExpenseService::class
+        );
     }
 
     /**

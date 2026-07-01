@@ -1,66 +1,95 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Expense Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+The Expense Management System is a modern, high-fidelity PHP Laravel 12 web application to track daily expenses. The system is designed with a premium, responsive glassmorphic dark theme and built strictly using **SOLID Design Principles** and clean architectural patterns.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Technical Features & Requirements
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **PHP**: `^8.2`
+- **Laravel**: `^12.0`
+- **Database**: MySQL (`DB_CONNECTION=mysql`)
+- **Frontend**: Custom premium theme using vanilla CSS (`public/css/app.css`) and responsive layout. No external compilers required.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Installation & Setup
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Follow these steps to run the Expense Management System on your local machine:
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### 1. Clone & Position the Project
+Make sure the folder is placed in your local server directory, e.g., `C:\xampp\htdocs\expense-management-system`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 2. Configure Environment Variables
+Copy the template `.env.example` file and configure it:
+```bash
+cp .env.example .env
+```
+Ensure your database details match your local MySQL configuration:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=expense_management
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-## Laravel Sponsors
+### 3. Install Composer Dependencies
+Download project packages:
+```bash
+composer install
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 4. Create Database
+Create the target MySQL database named `expense_management` on your MySQL server (standard on XAMPP).
 
-### Premium Partners
+### 5. Run Database Migrations
+Initialize database tables:
+```bash
+php artisan migrate
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+### 6. Generate Application Key
+Generate the security key:
+```bash
+php artisan key:generate
+```
 
-## Contributing
+### 7. Run the Application
+Start the local Laravel development server:
+```bash
+php artisan serve
+```
+Open your browser and visit: `http://127.0.0.1:8000`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-## Code of Conduct
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## SOLID Principles Implementation
 
-## Security Vulnerabilities
+The architecture of the Expense Management System is designed around SOLID guidelines to promote code maintainability and scalability:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. **Single Responsibility Principle (SRP)**:
+   - **Form Requests**: Request input validations are isolated inside Form Request classes (`RegisterRequest`, `LoginRequest`, `StoreExpenseRequest`, `UpdateExpenseRequest`) rather than polluting controller code.
+   - **Service Layer**: Financial operations and analytical report generation are encapsulated into service classes (`ExpenseService`, `ReportService`), making controllers clean, lightweight coordinators.
 
-## License
+2. **Open/Closed Principle (OCP)**:
+   - **Report Strategy Pattern**: The reporting system defines a `ReportStrategyInterface` for computing metrics. Each report type is implemented as a separate strategy class (`CategoryMonthlyReportStrategy`, `AverageDailyMonthlyReportStrategy`, `CategoryUserReportStrategy`). New report types can be added by implementing the interface and registering them in the `ReportService`, without altering existing report code.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+3. **Liskov Substitution Principle (LSP)**:
+   - All report strategy classes implement `ReportStrategyInterface` and adhere strictly to its signature `generate(array $params): array`. Any strategy can be substituted in place of another dynamically without breaking the caller.
+
+4. **Interface Segregation Principle (ISP)**:
+   - The interfaces (such as `ExpenseServiceInterface` and `ReportStrategyInterface`) are lean, specialized, and focus strictly on cohesive capabilities, ensuring implementing classes only depend on methods they actually use.
+
+5. **Dependency Inversion Principle (DIP)**:
+   - Controllers depend on abstractions rather than concrete implementations. For instance, the `ExpenseController` depends on `ExpenseServiceInterface`. The service container binds this interface to `ExpenseService` inside the `AppServiceProvider`.
+
+---
+
+## Performance Optimizations
+
+1. **Database Indexing**:
+   - The `expenses` table queries filter and group records by `user_id`, `category`, and `date`. In production, indexing these columns ensures aggregate queries scale efficiently.
+2. **Batch Aggregations & Query Efficiency**:
+   - The reporting strategies utilize aggregate SQL queries (`SUM(amount)`, `DAY(date)`, and `groupBy`) inside Eloquent to perform calculations directly in MySQL, rather than pulling all rows into PHP memory for calculations.
